@@ -25,6 +25,16 @@ El balance comprueba entrada menos infiltración, salida y almacenamiento. Las z
 
 Las gotas son ilustrativas. Para dibujar las flechas se acumulan las transferencias netas de cada cara en el intervalo entre dos resultados. Se suman las componentes por eje y se muestrean los flujos dominantes en bloques y luego por zonas de la pantalla. La orientación responde al modelo y la velocidad gráfica es ilustrativa. Los números localizan las zonas según su volumen en el instante seleccionado.
 
+### Filtro visual de flechas
+
+En **Capas → Flechas de flujo**, Principales e Intermedias usan mayoría direccional. Cada candidato resume una celda de flujo dominante en un bloque de 3 × 3 celdas del vuelo o 2 × 2 del detalle. Se cuenta el apoyo en una ventana de 3 × 3 bloques (27 m o 12 m de lado, respectivamente). Se conserva la dirección original si al menos cinco bloques, incluido el central, comparten el tipo de superficie (dentro o fuera del corte) y difieren como máximo 45° respecto al central. Se usa producto escalar para manejar correctamente direcciones próximas a 0° y 360°. Se ignoran valores por debajo del umbral gráfico de 0,001 m en la suma de magnitudes de las dos componentes integradas por intervalo.
+
+El filtro se aplica antes de proyectar las flechas. Después se deja un representante por tesela de pantalla y se priorizan los de mayor magnitud con separación mínima. **Detalle** omite mayoría y separación adicional, pero conserva el muestreo por tesela. El número visible depende del zoom, la hora y el tamaño de la pantalla. Los tres niveles operan sobre los mismos resultados y no cambian el balance ni las profundidades. Las confluencias y los surcos angostos pueden desaparecer de la selección.
+
+### Estabilidad de las direcciones
+
+Ejecuta `node contraste.cjs` para las pruebas de pendientes de signo opuesto y la comparación con pasos de 1 s y 2 s. En el escenario inicial del vuelo completo, al minuto 60 y antes de aplicar mayoría, 17.732 bloques superaron el umbral gráfico con ambos pasos. En 17.502 la diferencia entre direcciones representativas fue de 45° o menos. El representante puede cambiar de celda dentro de un mismo bloque. Se excluyen del contraste angular los bloques sin señal suficiente en una de las dos corridas. El umbral es amplio. Esta comparación mide repetibilidad numérica bajo un cambio del paso temporal y no estima el acierto respecto a observaciones.
+
 ### Sensibilidad numérica
 
 En **Vuelo completo**, para el mes 6 con 50,6 mm triangulares en 60 min y parámetros iniciales, al minuto 90 el modelo calcula 2.769 m³ en el pit con paso de 2 s y 3.295 m³ con paso de 1 s (19 % de diferencia). Cambiar la extensión y la resolución cambia los aportes y las cotas representadas. El máximo de todo el vuelo puede estar lejos del pit. Las depresiones profundas del terreno pueden retener agua por falta de cauces o drenajes resueltos.

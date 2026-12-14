@@ -70,3 +70,11 @@ h2{font-weight:650;letter-spacing:-.45px}.eyebrow{text-transform:uppercase;font-
 @media(max-width:1180px){#guide{font-size:11px;line-height:1.2}#tour{font-size:11px;padding:4px}#progress{font-size:10px}}
 @media(max-width:540px),(min-width:951px) and (max-width:1080px){#progress:not(:empty){position:absolute;right:8px;top:-50px;background:#fff;color:#185060;border-radius:5px;padding:3px 6px;font-size:10px;pointer-events:none}.tline{position:relative}#tour{margin-left:auto}#speed{font-size:11px;padding:3px 0}.tline strong{font-size:13px}.tline{gap:5px}#phase{font-size:10px}}
 @media(max-width:375px){.time{padding-left:6px;padding-right:6px}.tline{gap:3px}#tour{font-size:10px}#guide{font-size:10.4px}#phase{max-width:86px}}
+
+#layers div{width:224px;padding:9px;max-height:min(370px,65dvh);overflow:auto}
+#layers label{border-top:1px solid var(--line);padding-top:10px;margin:6px 4px 3px;font-size:12px}
+#density{font-size:12px;padding:7px;margin-top:4px}
+#countFlow{margin:7px 4px 0;color:#006b62;font-weight:600}
+#layers p{margin:4px;font-size:11.5px}
+
+@media(max-width:540px),(min-width:951px) and (max-width:1080px){#progress:not(:empty){top:-108px;right:0}#guide{padding:0 3px}}

@@ -177,10 +177,11 @@ for(const id of ['base','drops','arrows','ponds'])$(id).onclick=()=>{
  const b=$(id),on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on)
  if(id==='base'){photo=on;if(flat)gl.rebuild()}
  if(id==='drops')base=on
- if(id==='arrows')flows=on
+ if(id==='arrows'){flows=on;$('density').disabled=!on}
  if(id==='ponds'){waterOn=on;document.querySelector('.key').hidden=!on;paint();gl.update?.()}
  render()
 }
+$('density').onchange=()=>{$('flowHint').textContent=$('density').value==='detail'?'Sin filtro de mayoría. Se mantiene el muestreo por pantalla.':'Se ocultan direcciones aisladas. El volumen de agua se conserva.';render()}
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#layers'))$('layers').open=false})
 let drag=null
 cv.oncontextmenu=e=>e.preventDefault()
@@ -262,20 +263,23 @@ function overlay(){
   node.hidden=site>=0||!inside(xy,18)||used.some(v=>Math.hypot(v[0]-xy[0],v[1]-xy[1])<26)
   if(!node.hidden){used.push(xy);Object.assign(node.style,{left:xy[0]+'px',top:xy[1]+'px'})}
  }
- const v=F[frame]?.vectors,tiles=new Map()
+ const v=F[frame]?.vectors,tiles=new Map(),density=$('density').value,filtered=density!=='detail'
  if(flows&&v){
+  const consensus=filtered?(F[frame].support??=flowConsensus(v,g)):null
   for(let j=0;j<v.length;j+=3){
    const vx=v[j+1],vy=v[j+2],power=Math.abs(vx)+Math.abs(vy)
-   if(power<.001)continue
+   if(power<.001||(filtered&&consensus[j/3]<5))continue
    const xy=gl.pp(v[j])
-   if(!inside(xy,12))continue
+   if(!inside(xy,12)||used.some(u=>Math.hypot(u[0]-xy[0],u[1]-xy[1])<25))continue
    const tag=Math.floor(xy[0]/64)+200*Math.floor(xy[1]/54)
    if(tiles.has(tag)&&tiles.get(tag).power>=power)continue
    const ax=vx*Math.cos(az)+vy*Math.sin(az), ay=(vx*Math.sin(az)-vy*Math.cos(az))*Math.sin(tilt)
    tiles.set(tag,{x:xy[0],y:xy[1],angle:Math.atan2(ay,ax),power})
   }
  }
- paths=[...tiles.values()]
+ const candidates=[...tiles.values()]
+ paths=filtered?spaceArrows(candidates,density==='main'?(w<500?69:95):(w<500?39:56)):candidates
+ $('countFlow').textContent=flows?paths.length+' flechas visibles':'Flechas ocultas'
  rainPts=[]
  for(let l=0;l<3100&&rainPts.length<490;l++){
   const x=((.5+l*.754877666)%1)*w,y=((.5+l*.56984029)%1)*h
