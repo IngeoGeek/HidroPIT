@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="es">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HidroPIT · Lluvia y acumulación</title><link rel="stylesheet" href="estilo.css"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HidroPIT · Lluvia y acumulación</title><link rel="stylesheet" href="estilo.css?v=2"></head>
 <body>
-<header><div class="logo"><svg viewBox="0 0 40 40" fill="none" stroke="#50ddcf" stroke-width="2.6" stroke-linejoin="round"><path d="M2 18l18 9 18-9M2 25l18 9 18-9M20 2Q6 19 20 20Q34 19 20 2Z"/></svg>Hidro<b>PIT</b></div><span class="sep"></span><span class="sub">Simulación de lluvia <i>/</i> Pit A</span><span class="badge">Exploratorio</span><button id="method">Método y datos</button><button id="exp">Exportar ↓</button></header>
+<header><div class="logo"><svg viewBox="0 0 40 40" fill="none" stroke="#50ddcf" stroke-width="2.6" stroke-linejoin="round"><path d="M2 18l18 9 18-9M2 25l18 9 18-9M20 2Q6 19 20 20Q34 19 20 2Z"/></svg>Hidro<b>PIT</b></div><span class="sep"></span><span class="sub">Pit A <i>/</i> Lluvia y escorrentía</span><span class="badge">Exploratorio</span><button id="method">Método y datos</button><button id="exp">Exportar ↓</button></header>
 <main>
 <aside id="controls">
-<section><h2>Escenario de lluvia</h2>
+<section><div class="eyebrow">Configuración</div><h2>Escenario de lluvia</h2>
 <form id="form">
-<label>Superficie del modelo<select id="month"><option value="0">Topografía original</option><option value="1">Mes 1 · Descapote</option><option value="2">Mes 2 · Primer carbón</option><option value="3">Mes 3</option><option value="4">Mes 4</option><option value="5">Mes 5</option><option value="6" selected>Mes 6 · Pit final</option></select></label>
+<label>Área de cálculo<select id="domain"><option value="all">Vuelo completo · 3 m</option><option value="pit">Detalle del pit · 2 m</option></select></label><label>Superficie del modelo<select id="month"><option value="0">Topografía original</option><option value="1">Mes 1 · Descapote</option><option value="2">Mes 2 · Primer carbón</option><option value="3">Mes 3</option><option value="4">Mes 4</option><option value="5">Mes 5</option><option value="6" selected>Mes 6 · Pit final</option></select></label>
 <div class="station">Landázuri <span>DHIME · 23125130</span></div>
 <div class="choices" id="choices">
 <button type="button" data-mm="10">Moderada<b>10 mm</b></button><button type="button" data-mm="50.6" class="sel">Tormenta<b>50,6 mm</b></button><button type="button" data-mm="80">Intensa<b>80 mm</b></button><button type="button" data-mm="129">Máx. diario<b>129 mm</b></button>
@@ -15,51 +15,57 @@
 <p id="ref">P95 de los días con ≥ 1 mm.</p>
 <div class="row"><label>Lluvia (mm)<input required id="mm" type="number" value="50.6" step="0.1" min="0" max="250"></label><label>Duración<select id="minutes"><option value="15">15 min</option><option value="30">30 min</option><option value="60" selected>1 hora</option><option value="120">2 horas</option><option value="180">3 horas</option><option value="360">6 horas</option></select></label></div>
 <label>Distribución en el tiempo<select id="shape"><option value="tri">Triangular · Pico central</option><option value="uniform">Uniforme</option></select></label>
-<p class="note">Los acumulados son diarios. La duración y el patrón de lluvia son supuestos.</p>
+<p class="note">Los acumulados son diarios. La duración y el patrón son hipotéticos.</p>
 <details><summary>Infiltración y rugosidad</summary>
 <div class="row"><label>Suelo (mm/h)<input id="soil" type="number" required min="0" max="150" step=".1" value="6"></label><label>Pit (mm/h)<input id="rock" type="number" required min="0" max="150" step=".1" value="1"></label></div>
 <label>n de Manning (s/m¹ᐟ³)<input id="rough" type="number" required min=".01" max=".3" step=".001" value=".045"></label><p>Parámetros de prueba sin calibración local. El terreno parte seco.</p></details>
-<button class="primary" id="apply" type="submit">Simular lluvia</button>
+<button class="primary" id="apply" type="submit">Aplicar y reproducir</button>
 </form></section>
 </aside>
 <div class="middle">
+<div class="tools"><div class="switch"><button id="orbit" class="sel">3D</button><button id="plan">Planta</button></div>
+<div class="views"><button id="full">Área completa</button><button id="home">Ir al pit</button></div>
+<details id="layers"><summary>Capas</summary><div><button id="base" aria-pressed="true">Ortofoto</button><button id="drops" aria-pressed="true">Lluvia</button><button id="arrows" aria-pressed="true">Escorrentía</button><button id="ponds" aria-pressed="true">Profundidad</button></div></details><button id="expand" title="Ampliar mapa" aria-label="Ampliar mapa" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"><path d="M3 9V3h6M15 3h6v6M3 15v6h6M15 21h6v-6"/></svg></button></div>
 <div id="map" title="Pulsa para consultar. Arrastra para girar, usa Mayús y arrastra para desplazar.">
 <canvas id="view"></canvas><canvas id="rain"></canvas>
-<div class="toptools"><div class="switch"><button id="orbit" class="sel">3D</button><button id="plan">Planta</button></div><button id="base">Ortofoto</button><button id="drops" aria-pressed="true" title="Mostrar u ocultar gotas de lluvia">Lluvia</button></div>
-<div class="zoom"><button id="plus" title="Acercar">+</button><button id="minus" title="Alejar">−</button><button id="home" title="Encuadrar pit">⌖</button><button id="full" title="Ver toda la malla">⛶</button></div>
+<div class="zoom"><button id="plus" aria-label="Acercar">+</button><button id="minus" aria-label="Alejar">−</button></div>
 <div id="north">N<div id="arrow">▲</div></div>
-<div id="caption"></div><div id="point" hidden></div><div id="tip" hidden></div>
-<div class="key"><b>Profundidad de agua</b><div class="ramp"></div><div class="ticks"><span>1 cm</span><span>5</span><span>20</span><span>50</span><span>≥100</span></div></div>
+<div id="caption"></div><button id="pitmark" aria-label="Acercarse al Pit A">Pit A</button><div id="numbered"></div><div id="scale"></div><div id="point" hidden></div><div id="tip" hidden></div>
+<div class="key"><b>Profundidad (cm)</b><div class="ramp"></div><div class="ticks"><span>1</span><span>5</span><span>20</span><span>50</span><span>≥100</span></div></div>
 <div id="load">Preparando el relieve…</div>
 </div>
-<div class="time">
-<div class="tline"><button id="play" title="Reproducir o pausar">▶</button><strong id="time">0 min</strong><span id="phase"></span><select id="speed" aria-label="Velocidad"><option value=".5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></div>
+<div class="time"><div id="guide" aria-live="polite"></div>
+<div id="steps"><button data-stop="0">Inicio</button><button data-stop="1">Lluvia máxima</button><button data-stop="2">Fin de lluvia</button><button data-stop="3">+30 min</button></div>
+<div class="tline"><button id="play" title="Reproducir o pausar">▶</button><strong id="time">0 min</strong><span id="phase"></span><span id="progress"></span><button id="tour" aria-pressed="false">Recorrido guiado</button><select id="speed" aria-label="Velocidad"><option value=".5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></div>
 <div id="plot"><canvas id="chart"></canvas><input id="scrub" aria-label="Tiempo del evento" type="range" min="0" max="90" value="0"></div>
 <div class="end"><span>0 min</span><b id="tend"></b><span id="last"></span></div>
 </div></div>
 <aside id="results">
-<section><h2>Agua en superficie</h2><div class="hero"><span>Dentro de la excavación</span><strong id="inside">—</strong></div>
+<section><div class="eyebrow">Resultados</div><h2>Agua en superficie</h2><div class="hero"><span>Dentro de la excavación</span><strong id="inside">—</strong></div>
 <div class="pair"><div>Máx. en el pit<b id="maxin">—</b></div><div>Máx. general<b id="maxall">—</b></div></div>
 <div class="stat">Área con ≥ 5 cm<b id="area">—</b></div><button id="peak">Localizar máxima profundidad ↗</button></section>
-<section><h3>Balance del área completa</h3><div id="bar"></div>
+<section><h3>Balance del área simulada</h3><div id="bar"></div>
 <div class="stat">Precipitación<b id="total">—</b></div>
 <div class="stat"><span><i class="a"></i>En superficie</span><b id="stored">—</b></div>
 <div class="stat"><span><i class="b"></i>Infiltrada</span><b id="loss">—</b></div>
 <div class="stat"><span><i class="c"></i>Salida lateral</span><b id="exit">—</b></div>
-<p>16,58 ha · Celdas de 2 × 2 m</p><p class="warn">Relieve con zonas planas a 206 m. Valida el terreno antes de usar los resultados.</p></section>
-<section><h3>Acumulaciones principales</h3><p>Zonas conectadas con ≥ 5 cm. Selecciona una para ubicarla.</p><div id="zones"></div></section>
+<p id="domainText"></p><p class="warn">Relieve con zonas planas a 206 m. Valida el terreno antes de usar los resultados.</p></section>
+<section><h3>Acumulaciones principales</h3><p>Zonas con ≥ 5 cm. Pulsa una fila para acercarte al punto más profundo.</p><div id="zones"></div></section>
 </aside>
 </main>
-<dialog id="info"><button class="close" aria-label="Cerrar">×</button><h2>Cómo interpretar el modelo</h2>
+<dialog id="info"><button class="close" aria-label="Cerrar">×</button><h2>Cómo interpretar el modelo</h2><h3>Recorrido en cuatro pasos</h3><p>Activa <b>Recorrido guiado</b> para empezar de nuevo y pasar lentamente del vuelo al pit y de regreso. Si mueves el mapa vuelve el control manual. Reproduce el evento o pulsa una etapa para ver el inicio, la mitad del evento, el fin de la lluvia o el estado 30 minutos después. El botón de las cuatro esquinas amplía el mapa. Pulsa de nuevo o usa Esc para regresar. El gráfico muestra la intensidad en azul y el volumen del pit en verde, cada uno respecto de su máximo. La reproducción normal dura cerca de 90 segundos.</p>
+<p>Las gotas indican lluvia. Las flechas muestran la dirección del flujo neto simulado en el último intervalo guardado, con velocidad gráfica ilustrativa. Los tonos azules indican profundidad. Los números ubican los máximos de las principales acumulaciones. Pulsa el terreno para consultar una celda.</p>
+<p><b>Área completa</b> encuadra toda la malla activa e <b>Ir al pit</b> cambia el acercamiento. Arrastra para rotar en 3D y usa Mayús al arrastrar para desplazar. En planta puedes arrastrar directamente. En <b>Capas</b> puedes ocultar la lluvia o las flechas.</p>
+<p><b>Área de cálculo</b> cambia la simulación. Vuelo completo usa 167,13 ha y celdas de 3 m. Detalle del pit usa 16,58 ha y celdas de 2 m. Cambian los aportes externos al corte y la resolución, así que los volúmenes de los dos dominios pueden diferir. El vuelo no necesariamente cubre toda la cuenca.</p>
 <h3>Estación Landázuri · 23125130</h3>
 <p>El reporte IDEAM / DHIME contiene 7.988 acumulados diarios preliminares entre el 1 de enero de 2000 y el 28 de diciembre de 2025. Faltan 1.506 días en ese intervalo, incluidos 2010–2012 completos. No se rellenaron vacíos.</p>
 <p>Los percentiles de 4.265 días con 1 mm o más son P50 de 10 mm, P90 de 40 mm, P95 de 50,6 mm y P99 de 80 mm. El mayor acumulado disponible fue de 129 mm el 15 de mayo de 2002. Los nombres de los escenarios son ilustrativos. No representan períodos de retorno.</p>
 <h3>Simulación del evento</h3>
 <p>Se distribuye el total elegido sobre toda la malla con intensidad uniforme o triangular. La tormenta es hipotética. Se simulan 30 minutos adicionales sin lluvia. La estación es puntual y no reproduce la variación espacial sobre el pit.</p>
 <p>La ortofoto del 24 de noviembre de 2026 sirve de referencia visual. La topografía del visor Modelo-PIT define las cotas. La excavación se identifica por una reducción mayor de 10 cm respecto al terreno original. El mes 0 carece de excavación. La superficie de diseño sustituye la fotografía dentro del corte.</p>
-<p>Cada 2 segundos se agrega lluvia, se descuenta infiltración limitada por agua disponible y se intercambia agua entre celdas vecinas según las diferencias de nivel y una aproximación de Manning. Las caras se alternan y el flujo se limita para mantener profundidades positivas. El perímetro exterior permite salida libre, los vacíos internos son impermeables y no se incluyen aportes externos, bombeo, alcantarillas ni agua subterránea.</p>
+<p>Cada 2 segundos se agrega lluvia, se descuenta infiltración limitada por agua disponible y se intercambia agua entre celdas vecinas según las diferencias de nivel y una aproximación de Manning. Las caras se alternan y el flujo se limita para mantener profundidades positivas. El perímetro exterior permite salida libre. En el vuelo se drenan también las celdas junto a zonas sin datos. En detalle los vacíos internos son impermeables y no se incluyen aportes externos, bombeo, alcantarillas ni agua subterránea.</p>
 <p>El mapa colorea desde 1 cm. El volumen considera toda la lámina, incluso en movimiento. Las zonas conectadas usan cuatro vecinos y un umbral de 5 cm. Las gotas son ilustrativas. Revisa el área completa para ver acumulaciones fuera de la excavación.</p>
-<h3>Calidad del relieve y sensibilidad</h3><p>El 27,8 % de las celdas válidas del mes 6 queda exactamente en la cota 206 m. Esto puede generar láminas amplias fuera del pit por la simplificación del relieve. Contrasta con el MDT original de suelo desnudo. La ortofoto no permite reconstruir esas pendientes.</p><p>En el mes 6, para 50,6 mm en 60 minutos con los valores iniciales, al minuto 90 el pit contiene unos 2.174 m³ con paso de 2 s y 2.473 m³ con paso de 1 s. La diferencia ronda el 14 %. El cierre del balance no garantiza precisión hidráulica.</p><h3>Alcance</h3><p>Herramienta exploratoria sin calibración. No resuelve la dinámica completa de aguas someras. Los máximos locales dependen del paso de tiempo, la malla y el drenaje real. Para diseño se requieren intensidades subdiarias, cotas y obras de drenaje verificadas, infiltración y validación de campo.</p>
+<h3>Calidad del relieve y sensibilidad</h3><p>En el mes 6, el 5,6 % de las celdas del vuelo y el 27,8 % del detalle queda exactamente en la cota 206 m. Esto puede generar láminas amplias fuera del pit por la simplificación del relieve. Contrasta con el MDT original de suelo desnudo. La ortofoto no permite reconstruir esas pendientes.</p><p>En el vuelo con 50,6 mm en 60 minutos, mes 6 y parámetros iniciales, al minuto 90 se calculan 2.769 m³ en el pit con paso de 2 s y 3.295 m³ con paso de 1 s (19 % de diferencia). Los máximos del vuelo pueden ocurrir lejos del pit, en depresiones del terreno o en cauces sin drenaje resuelto. En el detalle del mes 6, para 50,6 mm en 60 minutos con los valores iniciales, al minuto 90 el pit contiene unos 2.174 m³ con paso de 2 s y 2.473 m³ con paso de 1 s. La diferencia ronda el 14 %. El cierre del balance no garantiza precisión hidráulica.</p><h3>Alcance</h3><p>Herramienta exploratoria sin calibración. No resuelve la dinámica completa de aguas someras. Los máximos locales dependen del paso de tiempo, la malla y el drenaje real. Para diseño se requieren intensidades subdiarias, cotas y obras de drenaje verificadas, infiltración y validación de campo.</p>
 <a href="https://pro.arcgis.com/es/pro-app/3.6/help/mapping/simulation/create-a-flood-simulation-scenario.htm" target="_blank" rel="noopener">Referencia de ArcGIS Pro ↗</a></dialog>
 <dialog id="export"><button class="close" aria-label="Cerrar">×</button><h2>Exportar escenario</h2><p id="what"></p><button class="primary" id="csv">Balance por tiempo · CSV</button><button class="primary" id="asc">Profundidad actual · ASC</button><p>El ráster está en metros. Asigna MAGNA-SIRGAS / Colombia Bogotá zone (EPSG:3116) en tu SIG.</p></dialog>
-<script src="grilla.js"></script><script src="app.js"></script></body></html>
+<script src="grilla.js?v=2"></script><script src="app.js?v=2"></script></body></html>

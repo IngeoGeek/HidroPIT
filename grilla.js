@@ -15,3 +15,19 @@ function surface(values,month){
  return {nx,ny,z,pit}
 }
 if(typeof module!=='undefined')module.exports=surface
+function regionalSurface(raw,etapas,month){
+ const nx=558,ny=529,z=new Float64Array(nx*ny),pit=new Uint8Array(z.length)
+ let k=0
+ for(let i=0;i<z.length;i++){
+  const x=(i%nx)*3-610,y=Math.floor(i/nx)*3-1140
+  let v=raw[i]
+  if(x>=0&&x<=180&&y>=0&&y<=180){
+   v=etapas[month*3660+k]
+   pit[i]=etapas[k]-v>40?1:0;k++
+  }
+  z[i]=v===65535?NaN:150+v/400
+ }
+ if(k!==3660||etapas.length!==7*k||raw.length!==z.length)throw Error('Malla de vuelo incorrecta')
+ return {nx,ny,z,pit,dx:3,open:true}
+}
+if(typeof module!=='undefined')module.exports.regionalSurface=regionalSurface

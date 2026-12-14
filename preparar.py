@@ -23,3 +23,18 @@ assert df.Fecha.is_unique and df.Valor.ge(0).all() and df.Parametro.nunique()==1
 wet=df[df.Valor>=1].Valor
 print(len(df),df.Fecha.min(),df.Fecha.max(),df.NivelAprobacion.value_counts(),len(wet),wet.quantile([.5,.9,.95,.99]),df.loc[df.Valor.idxmax()])
 print('Celdas',np.sum(arr!=65535),'area',4*np.sum(arr!=65535),'bytes',pathlib.Path('alturas.bin').stat().st_size)
+
+# El vuelo conserva los nodos originales de 3 m. Los centros se usan como centros de celda.
+import shutil
+rg=meta['grids']['regional']
+assert (rg['nx'],rg['ny'],rg['dx'],rg['x0'],rg['y0'])==(558,529,3,1031230,1206490)
+shutil.copyfile(root/'orto_regional.jpg','vuelo.jpg')
+shutil.copyfile(root/'orto_medio.jpg','orto.jpg')
+shutil.copyfile(root/'terreno_regional.bin','regional.bin')
+# Sustituir la ventana de diseño por la superficie del mes solicitado en el cliente
+y,x=np.mgrid[0:529,0:558]
+px=(x*3+rg['x0']-p['x0'])*2
+py=(y*3+rg['y0']-p['y0'])*2
+mask=(px>=0)&(py>=0)&(px<=360)&(py<=360)
+pit[:,py[mask].astype(int),px[mask].astype(int)].astype('<u2').tofile('etapas.bin')
+print('Nodos regionales en el diseño',mask.sum())
